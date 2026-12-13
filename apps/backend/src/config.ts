@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -26,10 +27,27 @@ function optionalFrom(name: string): string | undefined {
   return value;
 }
 
+function cardSecret(): string {
+  const value = process.env.CARD_SECRET?.trim();
+  if (value) return value;
+  console.warn('⚠ Brak CARD_SECRET: używam losowego sekretu, linki do kartek interaktywnych przestaną działać po restarcie.');
+  return randomBytes(32).toString('hex');
+}
+
+function appUrl(): string {
+  const value = (process.env.APP_URL?.trim() || 'http://localhost:5173').replace(/\/+$/, '');
+  if (/localhost|127\.0\.0\.1/.test(value)) {
+    console.warn(`⚠ APP_URL=${value}: linki do kartek interaktywnych zadziałają tylko na tym komputerze.`);
+  }
+  return value;
+}
+
 export const config = {
   port: Number(process.env.PORT ?? 3001),
   courierUrl: required('COURIER_URL'),
   courierApiKey: required('COURIER_API_KEY'),
   courierFrom: optionalFrom('COURIER_FROM'),
+  appUrl: appUrl(),
+  cardSecret: cardSecret(),
   sendLimitPerHour: Number(process.env.SEND_LIMIT_PER_HOUR ?? 10),
 };

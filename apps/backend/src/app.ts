@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import express, { type ErrorRequestHandler } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { CourierError } from '@szymonpiatek/courier';
-import { type ApiError, cardSchema, type SendCardResponse, THEMES } from '@piukartka/shared';
+import { type ApiError, type AppMeta, cardSchema, type SendCardResponse, THEMES } from '@piukartka/shared';
+import { readCardToken } from './cardLink.js';
 import { config } from './config.js';
 import { sendCard } from './mailer.js';
 
@@ -18,6 +19,25 @@ app.get('/api/health', (_req, res) => {
 
 app.get('/api/themes', (_req, res) => {
   res.json(THEMES);
+});
+
+app.get('/api/meta', (_req, res) => {
+  const from = config.courierFrom;
+  const match = from?.match(/^\s*"?([^"<]*?)"?\s*<([^<>]+)>\s*$/);
+  const meta: AppMeta = {
+    fromName: (match?.[1] || match?.[2] || from || 'PiuKartka').trim(),
+    fromAddress: match?.[2] ?? from ?? null,
+  };
+  res.json(meta);
+});
+
+app.get('/api/cards/:token', (req, res) => {
+  const card = readCardToken(req.params.token);
+  if (!card) {
+    res.status(404).json({ error: 'Nie znaleziono kartki. Sprawdź, czy link jest kompletny.' } satisfies ApiError);
+    return;
+  }
+  res.json(card);
 });
 
 const sendLimiter = rateLimit({
