@@ -13,9 +13,20 @@ export const cardSchema = z.object({
 
 export type CardInput = z.infer<typeof cardSchema>;
 
+/** Treść kartki bez adresu odbiorcy: to trafia do linku interaktywnej kartki. */
+export const cardContentSchema = cardSchema.omit({ to: true });
+
+export type CardContent = z.infer<typeof cardContentSchema>;
+
 export interface SendCardResponse {
   id: string;
   status: string;
+}
+
+export interface AppMeta {
+  /** Nazwa nadawcy, którą odbiorca widzi w skrzynce (z COURIER_FROM). */
+  fromName: string;
+  fromAddress: string | null;
 }
 
 export interface ApiError {
