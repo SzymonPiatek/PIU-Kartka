@@ -17,7 +17,7 @@ export function DeviceFrame({ device, children }: { device: Device; children: Re
   const d = DEVICES[device];
   const frameW = d.width + d.bezel * 2;
   const frameH = d.height + d.bezel * 2 + (device === 'laptop' ? LAPTOP_BASE : 0);
-  const outerW = device === 'laptop' ? frameW + 80 : frameW;
+  const outerW = device === 'laptop' ? frameW + 40 : frameW;
 
   useLayoutEffect(() => {
     const el = stageRef.current;
@@ -51,17 +51,24 @@ export function DeviceFrame({ device, children }: { device: Device; children: Re
   );
 }
 
-/** Mail w iframe z wysokością dopasowaną do treści; kliknięcie w link `#open-card` wywołuje onOpenCard. */
+/** Mail w iframe o wysokości dokładnie takiej jak treść; kliknięcie w link `#open-card` wywołuje onOpenCard. */
 export function EmailFrame({ html, onOpenCard }: { html: string; onOpenCard?: () => void }) {
   const ref = useRef<HTMLIFrameElement>(null);
-  const [height, setHeight] = useState(600);
+  const [height, setHeight] = useState(0);
   const onOpenRef = useRef(onOpenCard);
   onOpenRef.current = onOpenCard;
+  const observerRef = useRef<ResizeObserver | null>(null);
 
-  function measure() {
+  function onLoad() {
     const doc = ref.current?.contentDocument;
     if (!doc) return;
-    setHeight(doc.documentElement.scrollHeight);
+    // Wysokość body, nie scrollHeight dokumentu: ten nigdy nie spada poniżej wysokości iframe.
+    const measure = () => setHeight(Math.ceil(doc.body.getBoundingClientRect().height));
+    measure();
+    observerRef.current?.disconnect();
+    observerRef.current = new ResizeObserver(measure);
+    observerRef.current.observe(doc.body);
+
     doc.addEventListener('click', (e) => {
       const link = (e.target as Element).closest('a');
       if (!link) return;
@@ -70,14 +77,7 @@ export function EmailFrame({ html, onOpenCard }: { html: string; onOpenCard?: ()
     });
   }
 
-  // Po zmianie szerokości (inne urządzenie) mail może zmienić wysokość.
-  useEffect(() => {
-    const win = ref.current?.contentWindow;
-    if (!win) return;
-    const onResize = () => setHeight(win.document.documentElement.scrollHeight);
-    win.addEventListener('resize', onResize);
-    return () => win.removeEventListener('resize', onResize);
-  });
+  useEffect(() => () => observerRef.current?.disconnect(), []);
 
   return (
     <iframe
@@ -88,7 +88,7 @@ export function EmailFrame({ html, onOpenCard }: { html: string; onOpenCard?: ()
       // allow-same-origin bez allow-scripts: mail nie uruchomi skryptów, a my możemy zmierzyć wysokość.
       sandbox="allow-same-origin"
       style={{ height }}
-      onLoad={measure}
+      onLoad={onLoad}
     />
   );
 }
