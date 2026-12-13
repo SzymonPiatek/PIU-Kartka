@@ -1,0 +1,22 @@
+{
+  "name": "piukartka",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w @piukartka/backend\" \"npm run dev -w @piukartka/frontend\"",
+    "build": "npm run build -w @piukartka/frontend",
+    "start": "npm run start -w @piukartka/backend",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
