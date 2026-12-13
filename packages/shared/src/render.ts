@@ -40,6 +40,8 @@ export function renderCardText(card: CardContent, options: RenderOptions = {}): 
 const SERIF = "Georgia,'Times New Roman',serif";
 
 function layout(t: CardTheme, title: string, rows: string): string {
+  // Tło maila zostaje białe, kolor motywu tylko na bloku do 600 px (jak w typowych mailach).
+  // Na telefonie blok wypełnia całą szerokość, bo aplikacje pocztowe pokazują mail od krawędzi.
   return `<!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -50,20 +52,27 @@ function layout(t: CardTheme, title: string, rows: string): string {
 <style>
   body { margin:0; padding:0; -webkit-text-size-adjust:100%; }
   @media only screen and (max-width: 520px) {
-    .outer { padding:16px 8px !important; }
-    .px { padding-left:22px !important; padding-right:22px !important; }
+    .outer { padding:0 !important; }
+    .frame { border-radius:0 !important; padding:14px 10px !important; }
+    .px { padding-left:20px !important; padding-right:20px !important; }
     .title { font-size:27px !important; }
     .body { font-size:16px !important; }
     .ornaments { font-size:22px !important; padding-top:28px !important; }
   }
 </style>
 </head>
-<body style="margin:0;padding:0;background:${t.background};">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="outer" style="background:${t.background};padding:40px 12px;">
+<body style="margin:0;padding:0;background:#ffffff;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="outer" style="background:#ffffff;padding:16px 16px 24px;">
   <tr>
     <td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${t.paper};border-radius:16px;border-top:8px solid ${t.accent};">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
+        <tr>
+          <td class="frame" style="background:${t.background};border-radius:20px;padding:28px 24px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${t.paper};border-radius:14px;border-top:8px solid ${t.accent};">
 ${rows}
+            </table>
+          </td>
+        </tr>
       </table>
     </td>
   </tr>
